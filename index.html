@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С Днём Рождения, Маша!</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <!-- Подключение вашей песни (положите файл music.mp3 рядом с index.html) -->
+  <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+  <div class="phone-shell">
+    <header class="top-pill-bar">
+      <div class="status-wrap">
+        <span class="status-dot"></span>
+        <span class="status-text outlined-text-sm" id="statusLabel">Сюрприз для Маши</span>
+      </div>
+      <div class="clock-divider"></div>
+      <div class="kyiv-clock outlined-text-sm" id="kyivClock">🕒 --:--:--</div>
+    </header>
+
+    <button class="music-pill" id="musicToggle" type="button" title="Включить / выключить музыку">
+      <span class="outlined-text-sm" id="musicLabel">Blinding Lights ▶</span>
+    </button>
+
+    <main class="stage">
+      <!-- Начальный экран -->
+      <section class="screen active" id="screen-welcome">
+        <div class="card-box">
+          <div class="date-badge outlined-text-sm">7 марта</div>
+          <h1 class="hero-title outlined-text-lg">Привет, Маша!</h1>
+          <p class="slide-body-text outlined-text">
+            Сегодня твой день рождения!<br />
+            Нажимай на кнопку «Продолжить», чтобы листать страницы!
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-primary outlined-text" id="startBtn" type="button">Продолжить →</button>
+        </div>
+      </section>
+
+      <!-- Пароль -->
+      <section class="screen" id="screen-password">
+        <div class="card-box">
+          <p class="slide-body-text-sm outlined-text">
+            Подсказка: дата моего рождения в формате 0703
+          </p>
+          <div class="pin-circles" id="pinCircles">
+            <div class="pin-circle outlined-text" data-idx="0"></div>
+            <div class="pin-circle outlined-text" data-idx="1"></div>
+            <div class="pin-circle outlined-text" data-idx="2"></div>
+            <div class="pin-circle outlined-text" data-idx="3"></div>
+          </div>
+          <div class="keypad" id="keypad">
+            <button class="key-btn outlined-text-sm" type="button" data-key="1">1</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="2">2</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="3">3</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="4">4</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="5">5</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="6">6</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="7">7</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="8">8</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="9">9</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="clear">C</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="0">0</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="back">⌫</button>
+          </div>
+          <div class="pin-feedback outlined-text-sm" id="pinFeedback"></div>
+        </div>
+
+        <div class="blur-hint-zone">
+          <div class="press-label outlined-text-sm">НАЖМИ !!!</div>
+          <div class="hint-line"></div>
+          <div class="blurred-secret outlined-text-sm" id="blurredSecret">
+            Ты же помнишь мой день рождения, да?
+          </div>
+        </div>
+      </section>
+
+      <!-- Слайд 1 -->
+      <section class="screen" id="slide-1">
+        <div class="card-box">
+          <p class="slide-body-text outlined-text">
+            В этот раз тебе уже 15 лет! Ты как-то слишком быстро растёшь) Этот год пролетел незаметно, не так ли?
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Слайд 2 -->
+      <section class="screen" id="slide-2">
+        <div class="card-box">
+          <p class="slide-body-text outlined-text">
+            Хочу тебе пожелать много счастья в этом году, чтобы школа не была такой запарной, и чтобы этот год прошёл так, как хочешь именно ты!
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Слайд 3 -->
+      <section class="screen" id="slide-3">
+        <div class="card-box">
+          <p class="slide-body-text outlined-text">
+            Чтобы родители не доставали, а брат — так тем более! Чтобы хотя бы тебе выделили комнату, а лучше — выселили его из дома и сдали в детдом)
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Слайд 4 -->
+      <section class="screen" id="slide-4">
+        <div class="card-box">
+          <p class="slide-body-text outlined-text">
+            Чтобы все твои планы сбылись именно так, как ты хочешь, а не как хотят остальные!
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Слайд 5 -->
+      <section class="screen" id="slide-5">
+        <div class="card-box">
+          <p class="slide-body-text outlined-text">
+            Побольше знакомств тебе в этом году и чтобы пропала твоя сильная социофобия, а то так ты в жизни не найдёшь больше друзей)
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Слайд 6 -->
+      <section class="screen" id="slide-6">
+        <div class="card-box memory-wrapper" id="memoryCardBox">
+          <p class="outlined-text-sm" style="font-size: 0.85rem; margin-bottom: 10px;">
+            Теперь к значимым событиям в нашем общении (свайпни вбок по блоку):
+          </p>
+          <div class="memory-card-inner" id="memoryContent">
+            <span class="memory-tag outlined-text-sm" id="memoryTag">1 / 5</span>
+            <p class="slide-body-text-sm outlined-text" id="memoryText"></p>
+          </div>
+          <div class="swipe-controls">
+            <button class="swipe-arrow-btn outlined-text-sm" id="memPrev" type="button" aria-label="Предыдущее воспоминание">←</button>
+            <div class="swipe-dots" id="memoryDots"></div>
+            <button class="swipe-arrow-btn outlined-text-sm" id="memNext" type="button" aria-label="Следующее воспоминание">→</button>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Слайд 7 -->
+      <section class="screen" id="slide-7">
+        <div class="card-box">
+          <p class="slide-body-text outlined-text">
+            А теперь перейдём к главному… Я к этому готовился примерно ещё с июля 2026 года…
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Слайд 8 -->
+      <section class="screen" id="slide-8">
+        <div class="card-box">
+          <p class="slide-body-text-sm outlined-text">
+            Маш, на самом деле, я мега рад, что с тобой познакомился. Хочу сказать огромное спасибо Кире за то, что я смог с тобой познакомиться. Это был очень нелёгкий путь: были осложнения в нашем общении, иногда было проще, иногда наше общение холодело, а иногда я думал, что ты это скажешь прямо сейчас… А что именно — скажу сейчас я сам…
+          </p>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+          <button class="btn-primary outlined-text" type="button" data-next>Дальше →</button>
+        </div>
+      </section>
+
+      <!-- Пароль 2 перед признанием -->
+      <section class="screen" id="screen-password-2">
+        <div class="card-box">
+          <p class="slide-body-text-sm outlined-text" style="margin-bottom: 6px;">
+            Ошибка! Необходим пароль, чтобы продолжить
+          </p>
+          <p class="outlined-text-sm" style="font-size: 0.88rem; margin-bottom: 6px;">
+            Подсказка: дата создания, в каком формате?) думай)
+          </p>
+          <div class="pin-circles" id="pinCircles2">
+            <div class="pin-circle outlined-text" data-idx="0"></div>
+            <div class="pin-circle outlined-text" data-idx="1"></div>
+            <div class="pin-circle outlined-text" data-idx="2"></div>
+            <div class="pin-circle outlined-text" data-idx="3"></div>
+          </div>
+          <div class="keypad" id="keypad2">
+            <button class="key-btn outlined-text-sm" type="button" data-key="1">1</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="2">2</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="3">3</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="4">4</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="5">5</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="6">6</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="7">7</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="8">8</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="9">9</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="clear">C</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="0">0</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="back">⌫</button>
+          </div>
+          <div class="pin-feedback outlined-text-sm" id="pinFeedback2"></div>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+        </div>
+      </section>
+
+      <!-- Слайд 9 -->
+      <section class="screen" id="slide-9">
+        <div class="card-box confession-card">
+          <p class="slide-body-text-sm outlined-text">
+            Маша, я тебя люблю — не как подругу, а как девушку. Я знаю, что ты не очень хочешь отношений в своём возрасте, тем более по интернету, но уже что есть, то есть. Если ты откажешь — я пойму, но очень надеюсь, что мы останемся хотя бы такими же близкими друзьями, как когда-то. Я тебя очень сильно ценю, ты, наверное, действительно лучший человек во всей моей жизни. Я очень долго пытался тебе это сказать или намекнуть — возможно, ты понимала намёки, но просто их игнорировала. Ответь внизу: взаимно это или нет?
+          </p>
+          <div class="choice-buttons" id="choiceButtons">
+            <button class="btn-love outlined-text-sm" id="btnMutualYes" type="button">Да, это взаимно</button>
+            <button class="btn-friends outlined-text-sm" id="btnMutualNo" type="button">Нет, останемся друзьями</button>
+          </div>
+          <div class="answer-box" id="answerBox">
+            <p class="outlined-text-sm" id="answerText" style="font-size: 0.98rem;"></p>
+          </div>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="corner-emoji corner-left" aria-hidden="true">🎉</div>
+    <div class="corner-emoji corner-right" aria-hidden="true">🎉</div>
+    <div class="created-date outlined-text-sm">Дата создания: 06.12.2026</div>
+    <div class="slide-counter outlined-text-sm" id="slideCounter">1 / 9</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
