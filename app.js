@@ -57,6 +57,17 @@ musicToggle.addEventListener('click', () => {
   else startMusic();
 });
 
+// Автоматическое включение музыки при заходе на сайт (+ запуск при первом касании, если браузер блокирует автоплей)
+window.addEventListener('DOMContentLoaded', () => {
+  startMusic();
+});
+['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
+  document.addEventListener(evt, function autoPlayOnFirstGesture() {
+    if (!isPlaying) startMusic();
+    document.removeEventListener(evt, autoPlayOnFirstGesture);
+  }, { once: true, passive: true });
+});
+
 // --- 3. Screen & Slide Navigation ---
 const screens = [
   'screen-welcome',
