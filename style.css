@@ -14,6 +14,11 @@ body.pink-theme {
   --accent-hover: #f2527d;
 }
 
+body.error-theme {
+  --accent: #ef4444;
+  --accent-hover: #dc2626;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -51,6 +56,35 @@ body::before {
 
 body.pink-theme::before {
   opacity: 1;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(155deg, #ffd6d6 0%, #ff7b7b 50%, #e11d48 100%);
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.error-theme::after {
+  opacity: 1;
+}
+
+@keyframes errorGlitch {
+  0% { transform: translate(0, 0) skew(0deg); filter: none; }
+  15% { transform: translate(-4px, 1px) skew(-2deg); filter: drop-shadow(3px 0 #ff2a2a) drop-shadow(-3px 0 #38bdf8); }
+  30% { transform: translate(4px, -1px) skew(2deg); filter: drop-shadow(-3px 0 #ff2a2a) drop-shadow(3px 0 #38bdf8); }
+  45% { transform: translate(-3px, 0) skew(-1deg); filter: none; }
+  60% { transform: translate(3px, 1px) skew(1deg); filter: drop-shadow(2px 0 #ff2a2a); }
+  80% { transform: translate(-1px, 0) skew(0deg); filter: none; }
+  100% { transform: translate(0, 0) skew(0deg); filter: none; }
+}
+
+#screen-password-2.active .card-box {
+  animation: errorGlitch 0.48s steps(2, end);
 }
 
 /* Mobile-only container */
@@ -601,13 +635,27 @@ body.pink-theme::before {
 .created-date {
   position: absolute;
   bottom: 15px;
-  left: 68px;
+  left: 58px;
   z-index: 25;
   background: var(--card-bg);
   border: 2.5px solid var(--outline);
   border-radius: 9999px;
-  padding: 5px 12px;
+  padding: 4px 10px;
   box-shadow: 0 3px 0 var(--outline);
-  font-size: 0.82rem;
+  font-size: 0.72rem;
   pointer-events: none;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.created-date.hidden {
+  opacity: 0;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 3px 0 var(--outline);
 }
