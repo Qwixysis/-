@@ -80,6 +80,7 @@ const screens = [
   'slide-6',
   'slide-7',
   'slide-8',
+  'screen-password-2',
   'slide-9'
 ];
 let currentScreenIdx = 0;
@@ -89,7 +90,7 @@ function getStatusForScreen(id) {
   if (id === 'screen-welcome' || id === 'screen-password') return 'Сюрприз для Маши';
   if (['slide-1', 'slide-2', 'slide-3', 'slide-4', 'slide-5'].includes(id)) return 'Поздравление с днём рождения';
   if (id === 'slide-6') return 'Приятные воспоминания';
-  if (id === 'slide-7' || id === 'slide-8') return '???';
+  if (id === 'slide-7' || id === 'slide-8' || id === 'screen-password-2') return '???';
   if (id === 'slide-9') return 'Признание';
   return '';
 }
@@ -124,14 +125,29 @@ function goToScreen(newIdx) {
 
     document.getElementById('statusLabel').textContent = getStatusForScreen(newId);
 
-    if (newId === 'slide-8' || newId === 'slide-9') {
+    if (newId === 'screen-password-2') {
+      document.body.classList.add('pink-theme', 'error-theme');
+    } else if (newId === 'slide-8' || newId === 'slide-9') {
+      document.body.classList.remove('error-theme');
       document.body.classList.add('pink-theme');
     } else {
-      document.body.classList.remove('pink-theme');
+      document.body.classList.remove('pink-theme', 'error-theme');
     }
 
     const counter = document.getElementById('slideCounter');
-    if (newId.startsWith('slide-')) {
+    const createdDateEl = document.querySelector('.created-date');
+    if (createdDateEl) {
+      if (newId === 'screen-password-2' || newId === 'slide-9') {
+        createdDateEl.classList.add('hidden');
+      } else {
+        createdDateEl.classList.remove('hidden');
+      }
+    }
+
+    if (newId === 'screen-password-2') {
+      counter.textContent = 'что произошло?/9';
+      counter.classList.add('visible');
+    } else if (newId.startsWith('slide-')) {
       const slideNum = newId.split('-')[1];
       counter.textContent = slideNum + ' / 9';
       counter.classList.add('visible');
@@ -149,24 +165,42 @@ document.getElementById('startBtn').addEventListener('click', () => {
 });
 
 document.querySelectorAll('[data-next]').forEach(btn => {
-  btn.addEventListener('click', () => goToScreen(currentScreenIdx + 1));
+  btn.addEventListener('click', () => {
+    if (screens[currentScreenIdx] === 'slide-6' && !allMemoriesViewed()) return;
+    goToScreen(currentScreenIdx + 1);
+  });
 });
 document.querySelectorAll('[data-prev]').forEach(btn => {
   btn.addEventListener('click', () => goToScreen(currentScreenIdx - 1));
 });
 
-// --- 4. Password Gate Logic (PIN: 2404) ---
-const CORRECT_PIN = '2404';
-let enteredPin = '';
-const circleEls = document.querySelectorAll('.pin-circle');
-const pinCirclesWrap = document.getElementById('pinCircles');
-const pinFeedback = document.getElementById('pinFeedback');
+// --- 4. Password Gate Logic (PIN 1: 2404, PIN 2: 2025) ---
+const pinGates = {
+  'screen-password': {
+    code: '2404',
+    entered: '',
+    wrap: document.getElementById('pinCircles'),
+    circles: document.querySelectorAll('#pinCircles .pin-circle'),
+    feedback: document.getElementById('pinFeedback'),
+    nextIdx: 2,
+    isLove: false
+  },
+  'screen-password-2': {
+    code: '2026',
+    entered: '',
+    wrap: document.getElementById('pinCircles2'),
+    circles: document.querySelectorAll('#pinCircles2 .pin-circle'),
+    feedback: document.getElementById('pinFeedback2'),
+    nextIdx: 11,
+    isLove: true
+  }
+};
 
-function renderPin(popIndex = -1) {
-  circleEls.forEach((circle, idx) => {
+function renderPin(gate, popIndex = -1) {
+  gate.circles.forEach((circle, idx) => {
     circle.classList.remove('pop');
-    if (idx < enteredPin.length) {
-      circle.textContent = enteredPin[idx];
+    if (idx < gate.entered.length) {
+      circle.textContent = gate.entered[idx];
       circle.classList.add('filled');
       if (idx === popIndex) {
         void circle.offsetWidth;
@@ -180,39 +214,44 @@ function renderPin(popIndex = -1) {
 }
 
 function handlePinKey(key) {
-  if (screens[currentScreenIdx] !== 'screen-password') return;
+  const screenId = screens[currentScreenIdx];
+  const gate = pinGates[screenId];
+  if (!gate) return;
 
   if (key === 'clear') {
-    enteredPin = '';
-    pinFeedback.textContent = '';
-    renderPin();
+    gate.entered = '';
+    gate.feedback.textContent = '';
+    renderPin(gate);
     return;
   }
   if (key === 'back') {
-    enteredPin = enteredPin.slice(0, -1);
-    pinFeedback.textContent = '';
-    renderPin();
+    gate.entered = gate.entered.slice(0, -1);
+    gate.feedback.textContent = '';
+    renderPin(gate);
     return;
   }
-  if (/^\d$/.test(key) && enteredPin.length < 4) {
-    enteredPin += key;
-    renderPin(enteredPin.length - 1);
+  if (/^\d$/.test(key) && gate.entered.length < 4) {
+    gate.entered += key;
+    renderPin(gate, gate.entered.length - 1);
 
-    if (enteredPin.length === 4) {
-      if (enteredPin === CORRECT_PIN) {
-        pinFeedback.textContent = 'Верно!';
-        launchConfetti(false);
+    if (gate.entered.length === 4) {
+      if (gate.entered === gate.code) {
+        gate.feedback.textContent = 'Верно!';
+        launchConfetti(gate.isLove);
         setTimeout(() => {
-          goToScreen(2);
+          gate.entered = '';
+          renderPin(gate);
+          gate.feedback.textContent = '';
+          goToScreen(gate.nextIdx);
         }, 420);
       } else {
-        pinFeedback.textContent = 'Неправильно, попробуй ещё раз';
-        pinCirclesWrap.classList.remove('shake');
-        void pinCirclesWrap.offsetWidth;
-        pinCirclesWrap.classList.add('shake');
+        gate.feedback.textContent = 'Неправильно, попробуй ещё раз';
+        gate.wrap.classList.remove('shake');
+        void gate.wrap.offsetWidth;
+        gate.wrap.classList.add('shake');
         setTimeout(() => {
-          enteredPin = '';
-          renderPin();
+          gate.entered = '';
+          renderPin(gate);
         }, 500);
       }
     }
@@ -225,13 +264,20 @@ document.getElementById('keypad').addEventListener('click', (e) => {
   handlePinKey(btn.dataset.key);
 });
 
+document.getElementById('keypad2').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-key]');
+  if (!btn) return;
+  handlePinKey(btn.dataset.key);
+});
+
 window.addEventListener('keydown', (e) => {
-  if (screens[currentScreenIdx] === 'screen-password') {
+  const screenId = screens[currentScreenIdx];
+  if (pinGates[screenId]) {
     if (/^\d$/.test(e.key)) handlePinKey(e.key);
     else if (e.key === 'Backspace') handlePinKey('back');
     else if (e.key === 'Escape') handlePinKey('clear');
-  } else if (screens[currentScreenIdx].startsWith('slide-')) {
-    if (e.key === 'ArrowRight') goToScreen(currentScreenIdx + 1);
+  } else if (screenId.startsWith('slide-')) {
+    if (e.key === 'ArrowRight' && !(screenId === 'slide-6' && !allMemoriesViewed())) goToScreen(currentScreenIdx + 1);
     if (e.key === 'ArrowLeft') goToScreen(currentScreenIdx - 1);
   }
 });
@@ -249,6 +295,23 @@ const memories = [
   'Первое голосовое сообщение отправил я — 16 июня 2025 года (я тогда ещё был писклёй…).'
 ];
 let memIdx = 0;
+const viewedMemories = new Set([0]);
+const slide6NextBtn = document.querySelector('#slide-6 [data-next]');
+
+function allMemoriesViewed() {
+  return viewedMemories.size >= memories.length;
+}
+
+function updateSlide6NextBtn() {
+  if (!slide6NextBtn) return;
+  if (allMemoriesViewed()) {
+    slide6NextBtn.disabled = false;
+    slide6NextBtn.textContent = 'Дальше →';
+  } else {
+    slide6NextBtn.disabled = true;
+    slide6NextBtn.textContent = `Посмотри все (${viewedMemories.size}/${memories.length})`;
+  }
+}
 
 function renderMemory(direction = 0) {
   const inner = document.getElementById('memoryContent');
@@ -260,6 +323,9 @@ function renderMemory(direction = 0) {
     inner.style.opacity = '0';
     inner.style.transform = `translateX(${direction * -26}px)`;
   }
+
+  viewedMemories.add(memIdx);
+  updateSlide6NextBtn();
 
   setTimeout(() => {
     tag.textContent = `${memIdx + 1} / ${memories.length}`;
