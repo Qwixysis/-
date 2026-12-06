@@ -147,7 +147,7 @@
       <section class="screen" id="slide-6">
         <div class="card-box memory-wrapper" id="memoryCardBox">
           <p class="outlined-text-sm" style="font-size: 0.85rem; margin-bottom: 10px;">
-            Теперь к значимым событиям в нашем общении (свайпни вбок, либо нажми на стрелочку):
+            Теперь к значимым событиям в нашем общении (свайпни вбок по блоку):
           </p>
           <div class="memory-card-inner" id="memoryContent">
             <span class="memory-tag outlined-text-sm" id="memoryTag">1 / 5</span>
@@ -191,6 +191,42 @@
         </div>
       </section>
 
+      <!-- Пароль 2 перед признанием -->
+      <section class="screen" id="screen-password-2">
+        <div class="card-box">
+          <p class="slide-body-text-sm outlined-text" style="margin-bottom: 6px;">
+            Ошибка! Необходим пароль, чтобы продолжить
+          </p>
+          <p class="outlined-text-sm" style="font-size: 0.88rem; margin-bottom: 6px;">
+            Подсказка: дата создания, в каком формате?) думай)
+          </p>
+          <div class="pin-circles" id="pinCircles2">
+            <div class="pin-circle outlined-text" data-idx="0"></div>
+            <div class="pin-circle outlined-text" data-idx="1"></div>
+            <div class="pin-circle outlined-text" data-idx="2"></div>
+            <div class="pin-circle outlined-text" data-idx="3"></div>
+          </div>
+          <div class="keypad" id="keypad2">
+            <button class="key-btn outlined-text-sm" type="button" data-key="1">1</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="2">2</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="3">3</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="4">4</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="5">5</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="6">6</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="7">7</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="8">8</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="9">9</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="clear">C</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="0">0</button>
+            <button class="key-btn outlined-text-sm" type="button" data-key="back">⌫</button>
+          </div>
+          <div class="pin-feedback outlined-text-sm" id="pinFeedback2"></div>
+        </div>
+        <div class="nav-row">
+          <button class="btn-secondary outlined-text-sm" type="button" data-prev>← Назад</button>
+        </div>
+      </section>
+
       <!-- Слайд 9 -->
       <section class="screen" id="slide-9">
         <div class="card-box confession-card">
@@ -213,7 +249,7 @@
 
     <div class="corner-emoji corner-left" aria-hidden="true">🎉</div>
     <div class="corner-emoji corner-right" aria-hidden="true">🎉</div>
-    <div class="created-date outlined-text-sm">06.12.2026</div>
+    <div class="created-date outlined-text-sm">Дата создания: 06.12.2026</div>
     <div class="slide-counter outlined-text-sm" id="slideCounter">1 / 9</div>
   </div>
 
